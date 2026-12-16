@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.fluxit.project_multitasking.dto.CustomerSearchCriteria;
 import com.fluxit.project_multitasking.model.Customer;
 
 public class SequentialProcessor {
@@ -64,6 +65,26 @@ public class SequentialProcessor {
         }
 
         return result;
+    }
+
+    public List<Customer> searchCustomers(List<Customer> customers, CustomerSearchCriteria criteria) {
+
+        return customers.stream().filter(customer -> matches(customer, criteria)).toList();
+    }
+
+    private boolean matches(Customer customer, CustomerSearchCriteria criteria) {
+        return matchesText(customer.customerId(), criteria.customerId()) && matchesText(customer.firstName(), criteria.firstName()) && matchesText(
+            customer.lastName(), criteria.lastName()) && matchesText(customer.company(), criteria.company()) && matchesText(customer.city(),
+                                                                                                                            criteria.city())
+               && matchesText(customer.country(), criteria.country()) && matchesText(customer.email(), criteria.email());
+    }
+
+    private boolean matchesText(String value, String filter) {
+        if (filter == null || filter.isBlank()) {
+            return true;
+        }
+
+        return value != null && value.toLowerCase().contains(filter.trim().toLowerCase());
     }
 
 }
