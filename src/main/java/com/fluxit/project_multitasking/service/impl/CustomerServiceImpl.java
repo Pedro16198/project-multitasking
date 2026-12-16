@@ -8,6 +8,7 @@ import java.util.concurrent.ExecutionException;
 
 import org.springframework.stereotype.Service;
 
+import com.fluxit.project_multitasking.dto.CustomerSearchCriteria;
 import com.fluxit.project_multitasking.dto.ProcessingResult;
 import com.fluxit.project_multitasking.model.Customer;
 import com.fluxit.project_multitasking.processing.ConcurrentProcessor;
@@ -156,6 +157,42 @@ public class CustomerServiceImpl implements CustomerService {
         return new ProcessingResult<>(CONCURRENT, elapsed / 1_000_000, customers.size(), result);
 
     }
+
+    @Override
+    public List<Customer> searchCustomersSequential(CustomerSearchCriteria criteria) {
+        return sequentialProcessor.searchCustomers(customers, criteria);
+    }
+
+    @Override
+    public List<Customer> searchCustomersConcurrent(CustomerSearchCriteria criteria) throws InterruptedException, ExecutionException {
+
+        return concurrentProcessor.searchCustomers(customers, criteria);
+    }
+
+    @Override
+    public ProcessingResult<List<Customer>> searchCustomersSequentialWithMetrics(CustomerSearchCriteria criteria) {
+        long start = System.nanoTime();
+
+        List<Customer> result = sequentialProcessor.searchCustomers(customers, criteria);
+
+        long elapsed = System.nanoTime() - start;
+
+        return new ProcessingResult<>(SEQUENTIAL, elapsed / 1_000_000, customers.size(), result);
+    }
+
+    @Override
+    public ProcessingResult<List<Customer>> searchCustomersConcurrentWithMetrics(CustomerSearchCriteria criteria)
+        throws InterruptedException, ExecutionException {
+
+        long start = System.nanoTime();
+
+        List<Customer> result = concurrentProcessor.searchCustomers(customers, criteria);
+
+        long elapsed = System.nanoTime() - start;
+
+        return new ProcessingResult<>(CONCURRENT, elapsed / 1_000_000, customers.size(), result);
+    }
+
 }
 
 

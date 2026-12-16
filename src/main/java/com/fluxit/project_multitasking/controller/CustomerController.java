@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fluxit.project_multitasking.dto.CustomerSearchCriteria;
 import com.fluxit.project_multitasking.dto.ProcessingResult;
 import com.fluxit.project_multitasking.model.Customer;
 import com.fluxit.project_multitasking.service.CustomerService;
@@ -93,6 +94,55 @@ public class CustomerController {
     @GetMapping("/subscriptions/monthly/concurrent/metrics")
     public ProcessingResult<Map<YearMonth, Long>> groupBySubscriptionMonthConcurrentWithMetrics() throws InterruptedException, ExecutionException {
         return customerService.groupBySubscriptionMonthConcurrentWithMetrics();
+    }
+
+    @GetMapping("/search/sequential")
+    public List<Customer> searchSequential(@RequestParam(required = false) String customerId, @RequestParam(required = false) String firstName,
+                                           @RequestParam(required = false) String lastName, @RequestParam(required = false) String company,
+                                           @RequestParam(required = false) String city, @RequestParam(required = false) String country,
+                                           @RequestParam(required = false) String email) {
+        CustomerSearchCriteria criteria = new CustomerSearchCriteria(customerId, firstName, lastName, company, city, country, email);
+
+        return customerService.searchCustomersSequential(criteria);
+    }
+
+    @GetMapping("/search/concurrent")
+    public List<Customer> searchConcurrent(@RequestParam(required = false) String customerId, @RequestParam(required = false) String firstName,
+                                           @RequestParam(required = false) String lastName, @RequestParam(required = false) String company,
+                                           @RequestParam(required = false) String city, @RequestParam(required = false) String country,
+                                           @RequestParam(required = false) String email) throws InterruptedException, ExecutionException {
+
+        CustomerSearchCriteria criteria = new CustomerSearchCriteria(customerId, firstName, lastName, company, city, country, email);
+
+        return customerService.searchCustomersConcurrent(criteria);
+    }
+
+    @GetMapping("/search/sequential/metrics")
+    public ProcessingResult<List<Customer>> searchSequentialWithMetrics(@RequestParam(required = false) String customerId,
+                                                                        @RequestParam(required = false) String firstName,
+                                                                        @RequestParam(required = false) String lastName,
+                                                                        @RequestParam(required = false) String company,
+                                                                        @RequestParam(required = false) String city,
+                                                                        @RequestParam(required = false) String country,
+                                                                        @RequestParam(required = false) String email) {
+        CustomerSearchCriteria criteria = new CustomerSearchCriteria(customerId, firstName, lastName, company, city, country, email);
+
+        return customerService.searchCustomersSequentialWithMetrics(criteria);
+    }
+
+    @GetMapping("/search/concurrent/metrics")
+    public ProcessingResult<List<Customer>> searchConcurrentWithMetrics(@RequestParam(required = false) String customerId,
+                                                                        @RequestParam(required = false) String firstName,
+                                                                        @RequestParam(required = false) String lastName,
+                                                                        @RequestParam(required = false) String company,
+                                                                        @RequestParam(required = false) String city,
+                                                                        @RequestParam(required = false) String country,
+                                                                        @RequestParam(required = false) String email)
+        throws InterruptedException, ExecutionException {
+
+        CustomerSearchCriteria criteria = new CustomerSearchCriteria(customerId, firstName, lastName, company, city, country, email);
+
+        return customerService.searchCustomersConcurrentWithMetrics(criteria);
     }
 
 }

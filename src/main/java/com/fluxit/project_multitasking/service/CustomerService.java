@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
+import com.fluxit.project_multitasking.dto.CustomerSearchCriteria;
 import com.fluxit.project_multitasking.dto.ProcessingResult;
 import com.fluxit.project_multitasking.model.Customer;
 
@@ -38,4 +39,13 @@ public interface CustomerService {
     ProcessingResult<Map<YearMonth, Long>> groupBySubscriptionMonthSequentialWithMetrics();
 
     ProcessingResult<Map<YearMonth, Long>> groupBySubscriptionMonthConcurrentWithMetrics() throws InterruptedException, ExecutionException;
+
+    List<Customer> searchCustomersSequential(CustomerSearchCriteria criteria);
+
+    List<Customer> searchCustomersConcurrent(CustomerSearchCriteria criteria) throws InterruptedException, ExecutionException;
+
+    ProcessingResult<List<Customer>> searchCustomersSequentialWithMetrics(CustomerSearchCriteria criteria);
+
+    ProcessingResult<List<Customer>> searchCustomersConcurrentWithMetrics(CustomerSearchCriteria criteria)
+        throws InterruptedException, ExecutionException;
 }
